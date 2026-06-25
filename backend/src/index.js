@@ -10,6 +10,10 @@ app.use(express.json());
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Headers", "Content-Type");
+  res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
   next();
 });
 
@@ -91,6 +95,37 @@ app.get("/categories", async (req, res) => {
     const cats = await db.collection("products").distinct("category");
     res.json({ categories: cats });
   } catch (err) {
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+// POST /test/insert - inserts 50 new products to test stable pagination
+app.post("/test/insert", async (req, res) => {
+  try {
+    const db = getDb();
+    const CATEGORIES = [
+      "Electronics",
+      "Clothing",
+      "Books",
+      "Home",
+      "Sports",
+      "Toys",
+    ];
+
+    const now = Date.now();
+    const docs = Array.from({ length: 50 }, (_, i) => ({
+      name: `Live Test Product ${i + 1}`,
+      category: CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)],
+      price: parseFloat((Math.random() * 1995 + 5).toFixed(2)),
+      // Subtract i * 1000ms (1 second) to ensure each document has a unique timestamp
+      created_at: new Date(now - i * 1000),
+      updated_at: new Date(now - i * 1000),
+    }));
+
+    await db.collection("products").insertMany(docs);
+    res.json({ message: "50 new products inserted at the top", count: 50 });
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Something went wrong" });
   }
 });

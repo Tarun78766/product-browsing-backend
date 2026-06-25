@@ -15,6 +15,7 @@ import {
   ChevronsLeft
 } from "lucide-react";
 
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
   const [error, setError] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [checkingConnection, setCheckingConnection] = useState(false);
+  const [inserting, setInserting] = useState(false);
 
   // Stats computed from active items
   const [stats, setStats] = useState({
@@ -189,6 +191,22 @@ function App() {
     }
   };
 
+  // Insert test products for pagination testing
+  const insertTestProducts = async () => {
+    setInserting(true);
+    try {
+      await axios.post(`${API_BASE_URL}/test/insert`);
+      alert("50 new products inserted in the database!\n\nNotice: We are NOT refreshing to Page 1. This lets you observe that the pagination remains completely stable and unaffected on your current page.");
+      // Refetch the current page using the same cursor to show that data remains stable
+      await fetchProducts(currentPage);
+    } catch (err) {
+      console.error("Failed to insert products:", err.message);
+      alert("Failed to insert products");
+    } finally {
+      setInserting(false);
+    }
+  };
+
   // Helper to calculate which page buttons to show (maximum 5 buttons visible at once)
   const getVisiblePageNumbers = () => {
     const totalAvailablePages = pageCursors.length;
@@ -316,30 +334,50 @@ function App() {
                 <Filter size={18} style={{ color: "var(--color-primary)" }} /> Filters & Settings
               </h2>
               
-              <div className="setting-group">
-                <span className="setting-label">Page Size:</span>
-                <select 
-                  className="custom-select"
-                  value={limit}
-                  onChange={(e) => setLimit(Number(e.target.value))}
-                >
-                  <option value={5}>5 per page</option>
-                  <option value={10}>10 per page</option>
-                  <option value={20}>20 per page</option>
-                  <option value={50}>50 per page</option>
-                  <option value={100}>100 per page</option>
-                </select>
-
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
                 <button 
                   className="reset-btn"
-                  onClick={() => {
-                    setSelectedCategory("");
-                    setLimit(20);
+                  style={{
+                    backgroundColor: "var(--color-primary)",
+                    color: "white",
+                    borderColor: "var(--color-primary)",
+                    fontWeight: "600",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem"
                   }}
-                  title="Reset Filter Settings"
+                  onClick={insertTestProducts}
+                  disabled={inserting || !isConnected}
                 >
-                  Reset
+                  <Database size={16} />
+                  {inserting ? "Inserting..." : "Insert 50 New Products"}
                 </button>
+
+                <div className="setting-group">
+                  <span className="setting-label">Page Size:</span>
+                  <select 
+                    className="custom-select"
+                    value={limit}
+                    onChange={(e) => setLimit(Number(e.target.value))}
+                  >
+                    <option value={5}>5 per page</option>
+                    <option value={10}>10 per page</option>
+                    <option value={20}>20 per page</option>
+                    <option value={50}>50 per page</option>
+                    <option value={100}>100 per page</option>
+                  </select>
+
+                  <button 
+                    className="reset-btn"
+                    onClick={() => {
+                      setSelectedCategory("");
+                      setLimit(20);
+                    }}
+                    title="Reset Filter Settings"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
 

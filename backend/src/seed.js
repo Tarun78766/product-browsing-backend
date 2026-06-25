@@ -1,22 +1,30 @@
 const { MongoClient } = require("mongodb");
 require("dotenv").config();
 
-const CATEGORIES = ["Electronics", "Clothing", "Books", "Home", "Sports", "Toys"];
+const CATEGORIES = [
+  "Electronics",
+  "Clothing",
+  "Books",
+  "Home",
+  "Sports",
+  "Toys",
+];
 const TOTAL = 200_000;
 const BATCH_SIZE = 5_000;
 
 function randomDate(daysBack) {
   const now = Date.now();
-  return new Date(now - Math.random() * daysBack * 24 * 60 * 60 * 1000);
+  // multiply by 1000 to get proper millisecond spread
+  const offset = Math.floor(Math.random() * daysBack * 24 * 60 * 60 * 1000);
+  return new Date(now - offset);
 }
-
 function generateBatch(startIndex, size) {
   return Array.from({ length: size }, (_, i) => ({
     name: `Product ${startIndex + i}`,
     category: CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)],
     price: parseFloat((Math.random() * 1995 + 5).toFixed(2)),
-    created_at: randomDate(365),
-    updated_at: randomDate(30),
+    created_at: randomDate(730),
+    updated_at: randomDate(60),
   }));
 }
 
